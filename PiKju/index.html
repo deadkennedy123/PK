@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>PíKjú – e-čakáreň</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- Inter (moderný font) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet (mapa) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+</head>
+<body>
+  <header class="appbar">
+    <div class="leftCluster">
+      <button id="homeBtn" class="icon-btn" aria-label="Domov">Domov</button>
+    </div>
+
+    <button id="brandBtn" class="brand" aria-label="PíKjú – Domov">
+      <!-- inline SVG logo -->
+      <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true" class="logo">
+        <defs>
+          <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stop-color="#5aa2ff"/>
+            <stop offset="100%" stop-color="#0d6efd"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="48" height="48" rx="12" fill="url(#g)"/>
+        <circle cx="24" cy="22" r="10" fill="none" stroke="white" stroke-width="4"/>
+        <path d="M29 27 L36 34" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-title">PíKjú</span>
+    </button>
+
+    <div class="rightCluster">
+      <button id="themeBtn" class="icon-btn" aria-label="Režim"><span id="themeIcon">🌙</span></button>
+      <button id="soundBtn" class="icon-btn" aria-label="Zvuk"><span id="soundIcon">🔔</span></button>
+      <button id="menuBtn" class="icon-btn" aria-label="Menu"><span class="kebab">☰</span></button>
+    </div>
+
+    <!-- MEGA MENU (hore, animované) -->
+    <div id="megaMenu" class="mega hidden" aria-label="Mega menu">
+      <div class="mega-inner">
+        <div class="mega-col">
+          <div class="mega-title">Režimy</div>
+          <button data-nav="user" class="mega-item">Klient</button>
+          <button data-nav="operator" class="mega-item">Operátor</button>
+          <button data-nav="tv" class="mega-item">TV</button>
+          <button data-nav="admin" class="mega-item">Admin</button>
+        </div>
+        <div class="mega-col">
+          <div class="mega-title">Účty</div>
+          <button id="openLoginUser" class="mega-item">Prihlásiť klienta</button>
+          <button id="openLoginOp" class="mega-item">Prihlásiť operátora</button>
+          <button id="logoutClientBtn" class="mega-item ghost">Odhlásiť klienta</button>
+          <button id="logoutOpBtn" class="mega-item ghost">Odhlásiť operátora</button>
+        </div>
+        <div class="mega-col">
+          <div class="mega-title">Stav</div>
+          <div class="mega-state">
+            <div>Klient: <span id="stateClient">neprihlásený</span></div>
+            <div>Operátor: <span id="stateOp">neprihlásený</span></div>
+            <div>Téma: <span id="stateTheme">dark</span></div>
+            <div>Zvuk: <span id="stateSound">🔔</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- LOGIN KLIENT (zobrazuje sa pred Domov/Klient bez prihlásenia) -->
+    <section id="loginUser" class="page">
+      <h2>Prihlásenie klienta</h2>
+      <p class="muted">Zadajte telefónne číslo, pošleme kód (simulácia: <strong>1234</strong>).</p>
+      <div class="stack gap-8 narrow">
+        <div class="field">
+          <label class="muted" for="userPhone">Telefón</label>
+          <input id="userPhone" class="input" placeholder="+421 9xx xxx xxx" inputmode="tel" />
+        </div>
+        <div class="row gap-8">
+          <button id="sendSmsBtn" class="btn">Zaslať kód</button>
+        </div>
+        <div id="codeArea" class="hidden fade-in">
+          <div class="field">
+            <label class="muted" for="userCode">Overovací kód</label>
+            <input id="userCode" class="input" placeholder="1234" inputmode="numeric" />
+          </div>
+          <button id="verifyUserBtn" class="btn">Prihlásiť</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:10px">Ste operátor? Otvorte menu ☰ a prihláste sa.</p>
+    </section>
+
+    <!-- LOGIN OPERÁTOR (zobrazí sa pri pokuse otvoriť Operátora bez loginu) -->
+    <section id="loginOp" class="page hidden">
+      <h2>Prihlásenie operátora</h2>
+      <p class="muted">Simulované prihlásenie: <code>operator / operator</code></p>
+      <div class="stack gap-8 narrow">
+        <div class="field">
+          <label class="muted" for="opUser">Prihlasovacie meno</label>
+          <input id="opUser" class="input" placeholder="operator" />
+        </div>
+        <div class="field">
+          <label class="muted" for="opPass">Heslo</label>
+          <input id="opPass" class="input" placeholder="operator" type="password" />
+        </div>
+        <button id="verifyOpBtn" class="btn">Prihlásiť</button>
+      </div>
+    </section>
+
+    <!-- DOMOV (po prihlásení klienta) -->
+    <section id="home" class="page hidden">
+      <h2>Vyberte pobočku</h2>
+      <p class="muted">Zvoľte <strong>mesto</strong> a/alebo hľadajte <strong>fulltextom</strong>. Kliknutím na „Vybrať“ prejdete do Klienta.</p>
+
+      <div class="stack gap-8">
+        <div class="row gap-8">
+          <div class="field">
+            <label for="citySelect" class="muted">Mesto</label>
+            <select id="citySelect" class="input"></select>
+          </div>
+          <div class="field grow">
+            <label for="searchInput" class="muted">Hľadať</label>
+            <input id="searchInput" type="text" class="input" placeholder="Názov pobočky, adresa, kategória…">
+          </div>
+          <div class="field align-end">
+            <button class="btn" id="filterBtn">Zobraziť pobočky</button>
+          </div>
+        </div>
+
+        <div id="resultsWrap" class="stack gap-12"></div>
+
+        <!-- MAPA až na konci -->
+        <div id="map" class="map"></div>
+      </div>
+    </section>
+
+    <!-- KLIENT -->
+    <section id="user" class="page hidden">
+      <h2>Klient</h2>
+      <p class="muted">Pobočka: <span id="userBranchName">—</span></p>
+
+      <div class="ticketHero">
+        <div class="ticketNumber" id="heroTicket">—</div>
+        <div class="ticketMeta">
+          <div class="metaLine">
+            <span class="metaLabel">Odhad</span>
+            <span class="metaValue"><span id="heroEta">—</span> min</span>
+          </div>
+          <div class="metaLine">
+            <span class="metaLabel">Poradie</span>
+            <span class="metaValue"><span id="heroPos">—</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row gap-8">
+        <button class="btn" id="getTicketBtn">Získať číslo</button>
+        <button class="btn outline hidden" id="checkInBtn">Som tu</button>
+        <button class="btn warn hidden" id="postponeBtn">Odložiť</button>
+        <button class="btn red hidden" id="leaveBtn">Opustiť rad</button>
+        <label class="muted inline"><input type="checkbox" id="notifyToggle" style="margin-right:6px;"> Upozorniť, keď budem na rade</label>
+      </div>
+      <p id="cooldownHint" class="hint hidden">Ďalší lístok môžete získať o <strong id="cooldownCountdown">05:00</strong>.</p>
+
+      <p id="waitingText" class="muted" style="margin:8px 0 0 0;">—</p>
+
+      <h3 style="margin-top:16px;">Front (prvých 20)</h3>
+      <ul id="userQueueList" class="list narrow"></ul>
+
+      <h3 style="margin-top:16px;">Moje fronty</h3>
+      <ul id="myQueuesList" class="list narrow"></ul>
+    </section>
+
+    <!-- OPERÁTOR -->
+    <section id="operator" class="page hidden">
+      <h2>Operátor</h2>
+      <p class="muted">Pobočka: <span id="opBranchName">—</span></p>
+
+      <div class="ticketHero opHero">
+        <div class="ticketNumber flipTarget" id="opHeroCurrent">—</div>
+        <div class="ticketMeta">
+          <div class="chips">
+            <span class="chip">Čaká: <strong><span id="opHeroWaiting">0</span></strong></span>
+            <span class="chip">Odhad pre nového: <strong><span id="opHeroEta">—</span> min</strong></span>
+          </div>
+          <div class="metaLine" style="margin-top:8px;">
+            <label>Okná
+              <input id="opWindowsInput" type="number" min="1" value="1" class="input sm" style="width:90px; margin-left:6px;">
+            </label>
+            <label style="margin-left:10px;">Čas/klient (min)
+              <input id="opServiceTimeInput" type="number" min="1" value="3" class="input sm" style="width:110px; margin-left:6px;">
+            </label>
+            <button id="saveBranchSettingsBtn" class="btn outline sm" style="margin-left:10px;">Uložiť</button>
+          </div>
+        </div>
+        <div class="opHeroActions">
+          <button id="opNextBtn" class="btn big">Vyvolať ďalšieho</button>
+        </div>
+      </div>
+
+      <h3>Čakajúci</h3>
+      <ul id="opQueueList" class="list narrow"></ul>
+
+      <h3>História</h3>
+      <ul id="opHistoryList" class="list narrow"></ul>
+    </section>
+
+    <!-- TV -->
+    <section id="tv" class="page hidden">
+      <h2>TV</h2>
+      <div class="tvNow flipTarget" id="tvCurrent">—</div>
+      <h3>Nasledujúci</h3>
+      <ul id="tvList" class="list tvList narrow"></ul>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="admin" class="page hidden">
+      <h2>Admin</h2>
+      <p class="muted">Správa pobočiek a stavu – seedová DB je v kóde. (Editor viem doplniť na želanie.)</p>
+    </section>
+
+  </main>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

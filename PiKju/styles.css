@@ -1,0 +1,157 @@
+:root {
+  --blue:#0d6efd;
+  --bg:#0b0e12;
+  --card:#131720;
+  --soft:#0f141d;
+  --muted:#a3adc2;
+  --text:#e7ecf3;
+  --border:#263041;
+  --shadow:0 8px 24px rgba(0,0,0,.08);
+}
+
+/* LIGHT THEME */
+:root.light {
+  --bg:#f7f9fc;
+  --card:#ffffff;
+  --soft:#f4f7fb;
+  --muted:#4a5568;
+  --text:#101321;
+  --border:#e2e8f0;
+  --blue:#0d6efd;
+  --shadow:0 10px 28px rgba(16,19,33,.06);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+
+/* App bar */
+.appbar{
+  position:sticky;top:0;z-index:20;background:var(--card);
+  border-bottom:1px solid var(--border);padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.leftCluster,.rightCluster{display:flex;gap:8px;align-items:center;position:relative}
+.brand{display:flex;align-items:center;gap:10px;background:transparent;border:0;color:var(--text);cursor:pointer}
+.logo{border-radius:8px;box-shadow:0 6px 20px rgba(13,110,253,.25)}
+.brand-title{font-weight:800;letter-spacing:.2px;font-size:18px}
+
+.icon-btn{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
+.kebab{font-size:18px;line-height:1}
+
+/* MEGA MENU (hore) */
+.mega{
+  position:absolute;left:0;right:0;top:58px;
+  transform-origin: top center;
+  background:var(--card);border-bottom:1px solid var(--border);
+  box-shadow:0 18px 40px rgba(0,0,0,.35);
+  overflow:hidden;
+  opacity:0; transform:translateY(-10px) scaleY(.98); pointer-events:none;
+  transition: opacity .18s ease, transform .22s ease;
+}
+.mega:not(.hidden){opacity:1; transform:translateY(0) scaleY(1); pointer-events:auto;}
+.mega-inner{display:flex;gap:16px;max-width:1100px;margin:0 auto;padding:12px}
+.mega-col{flex:1;min-width:220px}
+.mega-title{font-weight:800;margin-bottom:6px}
+.mega-item{
+  width:100%;text-align:left;padding:10px;border:none;border-radius:10px;
+  background:transparent;color:var(--text);cursor:pointer;
+}
+.mega-item:hover{background:var(--soft)}
+.mega-item.ghost{color:var(--muted)}
+.mega-state{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px}
+.mega.hidden { pointer-events: none !important; }
+/* Layout */
+.container{max-width:1100px;margin:14px auto;padding:12px}
+.page{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+h2{margin:.2rem 0 0.6rem 0}
+h3{margin:1rem 0 .6rem 0}
+.muted{color:var(--muted)}
+.hidden{display:none !important}
+.row{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.wrap{flex-wrap:wrap}
+.gap-8{gap:8px}
+.gap-12{gap:12px}
+.stack{display:flex;flex-direction:column}
+.grow{flex:1}
+.align-end{align-items:flex-end}
+.inline{display:inline-flex;align-items:center;gap:8px}
+.narrow{max-width:720px}
+
+/* Inputs & Buttons */
+.field{display:flex;flex-direction:column;gap:4px}
+.input{background:#0f131b;border:1px solid var(--border);border-radius:12px;color:var(--text);padding:12px;min-width:240px}
+:root.light .input{background:#fff}
+.input.sm{padding:8px}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
+.btn.sm{padding:8px 12px}
+.btn.big{padding:16px 18px;font-size:16px;font-weight:800}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.outline{background:transparent;border:1px solid var(--blue);color:var(--blue)}
+.btn.warn{background:#ffc107;color:#111}
+.btn.red{background:#dc3545}
+
+/* Map */
+.map{height:42vh;border-radius:14px;overflow:hidden}
+
+/* Lists */
+.list{list-style:none;padding:0;margin:0}
+.list li{background:#0f131b;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+:root.light .list li{background:#fff}
+
+/* TV */
+.tvNow{
+  font-size:5rem;color:#5aa2ff;font-weight:900;letter-spacing:2px;
+  margin:8px 0 12px;min-width: 280px;padding: 12px 18px;border-radius:18px;
+  background: linear-gradient(180deg, rgba(13,110,253,.16), rgba(13,110,253,.06));
+  border:1px solid #20314b;
+}
+
+/* Ticket hero */
+.ticketHero{
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(180deg,rgba(13,110,253,.15),rgba(13,110,253,.05));
+  border:1px solid #20314b;border-radius:16px;padding:12px;margin-bottom:10px;
+}
+:root.light .ticketHero{border-color:#dbe6ff;background:linear-gradient(180deg,rgba(13,110,253,.08),rgba(13,110,253,.04))}
+.ticketNumber{
+  min-width:110px;height:92px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:34px;background:#0d6efd12;color:#5aa2ff;border:1px solid #0d6efd33;
+}
+.ticketMeta{display:flex;flex-direction:column;gap:8px}
+.metaLine{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.metaLabel{color:var(--muted)}
+.metaValue{font-weight:800}
+.opHero{align-items:stretch}
+.opHero .opHeroActions{margin-left:auto;display:flex;align-items:center}
+
+/* Chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#eef2f7;color:#0b1324;border:1px solid #dde3ec;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+:root.light .chip{background:#eef4ff;border-color:#dbe6ff}
+
+/* Kategorie bloky */
+.catBlock{background:#0f131b;border:1px solid var(--border);border-radius:14px;padding:10px}
+:root.light .catBlock{background:#fff}
+.catHeader{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.catTitle{font-weight:800}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#e9edf3;color:#0b1324;border:1px solid #dfe3e8}
+.badge.green{background:#e8f7ee;border-color:#cce9d8;color:#17623f}
+.badge.orange{background:#fff4e5;border-color:#ffe2bf;color:#864a11}
+.badge.red{background:#ffe9e9;border-color:#ffd0d0;color:#8a1c1c}
+
+/* Text button (Zobraziť viac/menej) */
+.text-btn{
+  background:transparent;border:none;color:var(--blue);
+  font-weight:700;cursor:pointer;padding:8px 0;
+}
+.text-btn:hover{ text-decoration:underline; }
+
+/* Animácie */
+@keyframes flipIn { 0% { transform: rotateX(90deg); opacity:0; } 60% { transform: rotateX(-10deg); opacity:1; } 100% { transform: rotateX(0); } }
+.flip { animation: flipIn .6s ease both; transform-origin: bottom; }
+.fade-in { animation: fade .24s ease both; }
+@keyframes fade { from { opacity:0; transform:translateY(2px) } to { opacity:1; transform:translateY(0) } }
